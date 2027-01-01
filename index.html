@@ -1,63 +1,533 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
-    <meta name="robots" content="noindex,nofollow,noarchive">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="adfox-verification" content="9c4233e2273cc78aca3c8400ef685af9" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoHub - 100 Video</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #1a1a1a;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #333;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ff0000;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo span { color: #fff; }
+
+    .search-box {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border-radius: 24px;
+      border: none;
+      background: #272727;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .search-box input::placeholder { color: #aaa; }
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    #list-view { display: block; }
+    #detail-view { display: none; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .video-count {
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .video-card {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .video-card:hover { transform: translateY(-4px); }
+
+    .thumbnail {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #272727;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .video-card:hover .thumbnail img { transform: scale(1.05); }
+
+    .duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.85);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .video-info { padding: 12px 4px 0; }
+    .video-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .video-meta {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    /* Detail */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+    @media (max-width: 1000px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+
+    .player-wrapper {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+    }
+    .player-wrapper iframe,
+    .player-wrapper video {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .detail-info { margin-top: 16px; }
+    .detail-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .detail-meta {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .detail-description {
+      background: #1a1a1a;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .related-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .related-item {
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .related-item:hover { background: #1a1a1a; }
+
+    .related-thumb {
+      width: 150px;
+      aspect-ratio: 16/9;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #272727;
+    }
+    .related-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .related-title-text {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .related-meta {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #272727;
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 20px;
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background: #3a3a3a; }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #aaa;
+      grid-column: 1 / -1;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: #272727;
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      min-width: 40px;
+    }
+    .page-btn.active {
+      background: #ff0000;
+    }
+    .page-btn:hover:not(.active) {
+      background: #3a3a3a;
+    }
+
+    @media (max-width: 600px) {
+      .search-box { display: none; }
+      .video-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-<div style="display:none;">	
+  <header>
+    <div class="logo" onclick="showList()">
+      ▶ <span>VideoHub</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Tìm kiếm trong 100 video..." oninput="handleSearch()">
+    </div>
+  </header>
 
+  <div class="container">
+    <!-- LIST VIEW -->
+    <div id="list-view">
+      <div class="section-header">
+        <h2 class="section-title">Tất cả video</h2>
+        <div class="video-count" id="videoCount">100 video</div>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
 
-<script>
+    <!-- DETAIL VIEW -->
+    <div id="detail-view">
+      <button class="back-btn" onclick="showList()">← Quay lại danh sách</button>
+      
+      <div class="detail-layout">
+        <div>
+          <div class="player-wrapper" id="player"></div>
+          <div class="detail-info">
+            <h1 class="detail-title" id="detailTitle"></h1>
+            <div class="detail-meta" id="detailMeta"></div>
+            <div class="detail-description" id="detailDesc"></div>
+          </div>
+        </div>
 
-document.addEventListener('contextmenu', event => event.preventDefault());
+        <div>
+          <h3 class="related-title">Video liên quan</h3>
+          <div class="related-list" id="relatedList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    document.onkeydown = function (e) {
+  <script>
+    // ========== TẠO 100 VIDEO ==========
+    const topics = [
+      "JavaScript cơ bản", "React Hooks", "Node.js API", "HTML & CSS", "TypeScript",
+      "Python cho người mới", "Django Framework", "Vue.js 3", "Next.js 14", "Tailwind CSS",
+      "MongoDB", "PostgreSQL", "Docker", "Kubernetes", "AWS Cloud",
+      "Git & GitHub", "Clean Code", "Design Pattern", "System Design", "Algorithm",
+      "UI/UX Design", "Figma", "Photoshop", "Illustrator", "After Effects",
+      "Flutter", "React Native", "Swift iOS", "Kotlin Android", "Unity Game",
+      "Machine Learning", "Deep Learning", "Data Science", "Pandas", "TensorFlow",
+      "Cyber Security", "Ethical Hacking", "Linux", "Networking", "DevOps",
+      "SEO 2025", "Digital Marketing", "Content Creator", "YouTube Growth", "TikTok Ads",
+      "Excel nâng cao", "Power BI", "SQL Query", "Tableau", "Google Analytics",
+      "Tiếng Anh giao tiếp", "IELTS Writing", "TOEIC", "Business English", "Phát âm"
+    ];
 
-        // disable F12 key
-        if(e.keyCode == 123) {
-            return false;
-        }
+    const channels = [
+      "Code Việt", "Frontend Master", "Backend Pro", "Python VN", "Design Lab",
+      "TechTalk", "Dev Community", "Learn IT", "Pro Coder", "Web Wizard",
+      "Data Science VN", "AI Academy", "Cloud Expert", "Security Lab", "Mobile Dev"
+    ];
 
-        // disable I key
-        if(e.ctrlKey && e.shiftKey && e.keyCode == 73){
-            return false;
-        }
+    // Một số video YouTube công khai để demo (sẽ xoay vòng)
+    const sampleVideos = [
+      "https://www.youtube.com/embed/W6NZfCO5SIk",
+      "https://www.youtube.com/embed/1Rs2ND1ryYc",
+      "https://www.youtube.com/embed/SqcY0GlETPk",
+      "https://www.youtube.com/embed/Oe421EPjeBE",
+      "https://www.youtube.com/embed/FTFaQWZBqQ8",
+      "https://www.youtube.com/embed/kqtD5dpn9C8",
+      "https://www.youtube.com/embed/PkZNo7MFNFg",
+      "https://www.youtube.com/embed/rfscVS0vtbw",
+      "https://www.youtube.com/embed/8hly31xKli0",
+      "https://www.youtube.com/embed/zOjov-2OZ0E"
+    ];
 
-        // disable J key
-        if(e.ctrlKey && e.shiftKey && e.keyCode == 74) {
-            return false;
-        }
-
-        // disable U key
-        if(e.ctrlKey && e.keyCode == 85) {
-            return false;
-        }
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
+    function formatViews(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+      if (num >= 1000) return (num / 1000).toFixed(0) + "K";
+      return num.toString();
+    }
 
+    function generateVideos() {
+      const list = [];
+      for (let i = 1; i <= 100; i++) {
+        const topic = topics[(i - 1) % topics.length];
+        const channel = channels[randomInt(0, channels.length - 1)];
+        const views = randomInt(5000, 850000);
+        const daysAgo = randomInt(1, 90);
+        const hours = randomInt(5, 59);
+        const minutes = randomInt(0, 59);
+        const duration = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 
+        list.push({
+          id: i,
+          title: `${topic} - Phần ${Math.ceil(i / 5)} | Hướng dẫn chi tiết ${i}`,
+          thumbnail: `https://picsum.photos/seed/videohub${i}/640/360`,
+          duration: duration,
+          views: formatViews(views),
+          date: daysAgo === 1 ? "1 ngày trước" : `${daysAgo} ngày trước`,
+          channel: channel,
+          description: `Đây là video hướng dẫn về "${topic}".\n\nTrong video này bạn sẽ học được:\n- Kiến thức nền tảng\n- Các ví dụ thực tế\n- Best practices\n- Bài tập áp dụng\n\nPhù hợp cho cả người mới bắt đầu lẫn người đã có kinh nghiệm.\n\nVideo số ${i} trong series học lập trình & công nghệ.`,
+          videoUrl: sampleVideos[(i - 1) % sampleVideos.length]
+        });
+      }
+      return list;
+    }
 
-</script>
+    const videos = generateVideos();
 
-</div>
-	 <div class="video-list">
-        <div class="video-item">
-	 		<iframe src="https://coin68.com/" scrolling="no" style="width:100%; height:6394px; border:0px; padding:0; overflow:hidden" allowtransparency="true"></iframe>
-		</div>
-    </div>
-	
+    // ========== PHÂN TRANG ==========
+    const ITEMS_PER_PAGE = 20;
+    let currentPage = 1;
+    let filteredVideos = [...videos];
 
+    function renderList() {
+      const grid = document.getElementById("videoGrid");
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const end = start + ITEMS_PER_PAGE;
+      const pageItems = filteredVideos.slice(start, end);
+
+      document.getElementById("videoCount").textContent = 
+        `${filteredVideos.length} video` + (filteredVideos.length < 100 ? " (đã lọc)" : "");
+
+      if (pageItems.length === 0) {
+        grid.innerHTML = `<div class="empty">Không tìm thấy video nào</div>`;
+        document.getElementById("pagination").innerHTML = "";
+        return;
+      }
+
+      grid.innerHTML = pageItems.map(video => `
+        <div class="video-card" onclick="showDetail(${video.id})">
+          <div class="thumbnail">
+            <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+            <span class="duration">${video.duration}</span>
+          </div>
+          <div class="video-info">
+            <div class="video-title">${video.title}</div>
+            <div class="video-meta">${video.channel} • ${video.views} lượt xem • ${video.date}</div>
+          </div>
+        </div>
+      `).join("");
+
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const totalPages = Math.ceil(filteredVideos.length / ITEMS_PER_PAGE);
+      const pagination = document.getElementById("pagination");
+
+      if (totalPages <= 1) {
+        pagination.innerHTML = "";
+        return;
+      }
+
+      let html = "";
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="page-btn ${i === currentPage ? "active" : ""}" onclick="goToPage(${i})">${i}</button>`;
+      }
+      pagination.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleSearch() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      filteredVideos = videos.filter(v =>
+        v.title.toLowerCase().includes(keyword) ||
+        v.channel.toLowerCase().includes(keyword) ||
+        v.description.toLowerCase().includes(keyword)
+      );
+      currentPage = 1;
+      renderList();
+    }
+
+    function showDetail(id) {
+      const video = videos.find(v => v.id === id);
+      if (!video) return;
+
+      document.getElementById("list-view").style.display = "none";
+      document.getElementById("detail-view").style.display = "block";
+
+      // Player
+      const player = document.getElementById("player");
+      player.innerHTML = `<iframe src="${video.videoUrl}?autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+
+      // Info
+      document.getElementById("detailTitle").textContent = video.title;
+      document.getElementById("detailMeta").textContent =
+        `${video.channel} • ${video.views} lượt xem • ${video.date} • ${video.duration}`;
+      document.getElementById("detailDesc").textContent = video.description;
+
+      // Related (8 video khác)
+      const related = videos
+        .filter(v => v.id !== id)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 8);
+
+      document.getElementById("relatedList").innerHTML = related.map(v => `
+        <div class="related-item" onclick="showDetail(${v.id})">
+          <div class="related-thumb">
+            <img src="${v.thumbnail}" alt="${v.title}" loading="lazy">
+          </div>
+          <div class="related-info">
+            <div class="related-title-text">${v.title}</div>
+            <div class="related-meta">${v.channel} • ${v.views} lượt xem</div>
+          </div>
+        </div>
+      `).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showList() {
+      document.getElementById("list-view").style.display = "block";
+      document.getElementById("detail-view").style.display = "none";
+      document.getElementById("searchInput").value = "";
+      filteredVideos = [...videos];
+      currentPage = 1;
+      renderList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Khởi tạo
+    renderList();
+  </script>
 </body>
-</html>
-
-
-
-
-
-
-
-
